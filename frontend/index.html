@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Watch — Unit 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0a0d0a;
+    --panel: #0f1410;
+    --line: #223027;
+    --phosphor: #6fe08a;
+    --phosphor-dim: #3f5c48;
+    --amber: #e8a33d;
+    --ember: #ff6b52;
+    --paper: #d7ddd5;
+    --paper-dim: #7c8b81;
+    --mono: 'Space Mono', 'SF Mono', Consolas, monospace;
+    --lcd: 'VT323', var(--mono);
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  ::selection { background: var(--phosphor); color: var(--void); }
+
+  body {
+    margin: 0;
+    background: var(--void);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(111,224,138,0.05), transparent 60%),
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    color: var(--paper);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  a { color: inherit; }
+
+  /* ---------- Header ---------- */
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .unit-id {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .unit-id .glyph {
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid var(--phosphor-dim);
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+
+  .unit-id .glyph::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--phosphor);
+    box-shadow: 0 0 10px var(--phosphor);
+  }
+
+  .unit-id h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .unit-id .path {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--paper-dim);
+    letter-spacing: 0.02em;
+  }
+
+  #status-line {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--paper-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #status-line .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--paper-dim);
+  }
+
+  #status-line .dot.live {
+    background: var(--phosphor);
+    box-shadow: 0 0 8px var(--phosphor);
+    animation: breathe 2.2s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  /* ---------- Layout ---------- */
+
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 36px 32px 60px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--paper-dim);
+    margin: 0 0 10px 2px;
+  }
+
+  /* ---------- Live feed / viewfinder ---------- */
+
+  .viewfinder {
+    position: relative;
+    background: #000;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .viewfinder img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #000;
+  }
+
+  /* corner brackets, like a camera trap / rangefinder frame */
+  .bracket {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--phosphor);
+    opacity: 0.85;
+  }
+  .bracket.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .bracket.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+  .bracket.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+  .bracket.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+  .rec-tag {
+    position: absolute;
+    top: 14px;
+    left: 42px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ember);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rec-tag .pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ember);
+    animation: breathe 1.2s ease-in-out infinite;
+  }
+
+  /* burned-in LCD readout, bottom-left - the way a real trail camera stamps its frame */
+  .lcd-readout {
+    position: absolute;
+    bottom: 10px;
+    left: 42px;
+    font-family: var(--lcd);
+    font-size: 20px;
+    line-height: 1;
+    color: var(--phosphor);
+    text-shadow: 0 0 6px rgba(111,224,138,0.65);
+    letter-spacing: 0.03em;
+  }
+
+  .lcd-readout .sub {
+    font-size: 13px;
+    color: var(--paper-dim);
+    font-family: var(--mono);
+    margin-top: 3px;
+    letter-spacing: 0.02em;
+  }
+
+  .feed-note {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--paper-dim);
+    margin-top: 14px;
+    line-height: 1.7;
+    padding-left: 2px;
+  }
+
+  .feed-note .k { color: var(--phosphor); }
+
+  /* ---------- Capture log / gallery ---------- */
+
+  .log-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .log-count {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--paper-dim);
+  }
+
+  .strip {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 640px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .strip::-webkit-scrollbar { width: 6px; }
+  .strip::-webkit-scrollbar-thumb { background: var(--phosphor-dim); border-radius: 3px; }
+  .strip::-webkit-scrollbar-track { background: transparent; }
+
+  .frame {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 8px;
+    align-items: center;
+  }
+
+  .frame .thumb {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 1px;
+    /* night-vision monochrome treatment - the signature look of a real IR trail-cam capture */
+    filter: grayscale(100%) sepia(100%) hue-rotate(68deg) saturate(320%) brightness(0.85) contrast(1.15);
+  }
+
+  .frame .info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .frame .idx {
+    font-family: var(--lcd);
+    font-size: 18px;
+    color: var(--phosphor);
+    line-height: 1;
+  }
+
+  .frame .time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--paper);
+  }
+
+  .frame .conf {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--paper-dim);
+  }
+
+  .frame .conf .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: rgba(232,163,61,0.14);
+    color: var(--amber);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--paper-dim);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.8;
+    padding: 54px 20px;
+    border: 1px dashed var(--line);
+    border-radius: 2px;
+  }
+
+  .empty-state .glyph {
+    font-family: var(--lcd);
+    font-size: 30px;
+    color: var(--phosphor-dim);
+    display: block;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="unit-id">
+    <span class="glyph"></span>
+    <div>
+      <h1>Driver Watch</h1>
+      <div class="path">lockated / driver_cam / in-cabin</div>
+    </div>
+  </div>
+  <div id="status-line"><span class="dot"></span><span id="status-text">connecting</span></div>
+</header>
+
+<main>
+  <section>
+    <div class="eyebrow">Live feed</div>
+    <div class="viewfinder">
+      <img id="live-feed" src="/video_feed" alt="Live camera feed">
+      <span class="bracket tl"></span>
+      <span class="bracket tr"></span>
+      <span class="bracket bl"></span>
+      <span class="bracket br"></span>
+      <div class="rec-tag"><span class="pip"></span>REC</div>
+      <div class="lcd-readout">
+        <div id="lcd-time">--:--:--</div>
+        <div class="sub" id="lcd-date">---- -- --</div>
+      </div>
+    </div>
+    <div class="feed-note">
+      <span class="k">›</span> Detections are boxed live on the feed the moment confidence clears threshold.<br>
+      <span class="k">›</span> A snapshot is written to the capture log automatically — no manual review needed to start.
+    </div>
+  </section>
+
+  <section>
+    <div class="log-head">
+      <div class="eyebrow" style="margin:0">Capture log</div>
+      <div class="log-count" id="log-count">0 frames</div>
+    </div>
+    <div class="strip" id="gallery">
+      <div class="empty-state">
+        <span class="glyph">·&nbsp;·&nbsp;·</span>
+        No activity logged yet.<br>Captures will appear here the moment something moves.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const galleryEl = document.getElementById('gallery');
+  const statusDot = document.querySelector('#status-line .dot');
+  const statusText = document.getElementById('status-text');
+  const logCount = document.getElementById('log-count');
+  const lcdTime = document.getElementById('lcd-time');
+  const lcdDate = document.getElementById('lcd-date');
+
+  function tickClock() {
+    const now = new Date();
+    lcdTime.textContent = now.toLocaleTimeString('en-GB'); // HH:MM:SS
+    lcdDate.textContent = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' }).toUpperCase();
+  }
+
+  async function refreshStatus() {
+    try {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      const isLive = data.status === 'model_ready' || data.status === 'connected';
+      statusDot.classList.toggle('live', isLive);
+      statusText.textContent = data.status.replaceAll('_', ' ');
+    } catch (e) {
+      statusDot.classList.remove('live');
+      statusText.textContent = 'backend unreachable';
+    }
+  }
+
+  function frameId(n) {
+    return '#' + String(n).padStart(4, '0');
+  }
+
+  async function refreshGallery() {
+    try {
+      const res = await fetch('/api/snapshots?limit=60');
+      const items = await res.json();
+
+      logCount.textContent = `${items.length} frame${items.length === 1 ? '' : 's'}`;
+
+      if (!items.length) {
+        galleryEl.innerHTML = `
+          <div class="empty-state">
+            <span class="glyph">·&nbsp;·&nbsp;·</span>
+            No activity logged yet.<br>Captures will appear here the moment something moves.
+          </div>`;
+        return;
+      }
+
+      const total = items.length;
+      galleryEl.innerHTML = items.map((item, i) => `
+        <div class="frame">
+          <img class="thumb" src="/snapshots/${item.filename}" alt="Capture ${frameId(total - i)}" loading="lazy">
+          <div class="info">
+            <div class="idx">${frameId(total - i)}</div>
+            <div class="time">${item.timestamp.replace('_', '  ')}</div>
+            <div class="conf"><span class="badge">${item.max_confidence.toFixed(2)}</span>phone use flagged</div>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      // leave the log as-is on a transient fetch failure
+    }
+  }
+
+  tickClock();
+  refreshStatus();
+  refreshGallery();
+  setInterval(tickClock, 1000);
+  setInterval(refreshStatus, 4000);
+  setInterval(refreshGallery, 5000);
+</script>
+
+</body>
+</html>

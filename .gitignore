@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+backend/detections.db
+snapshots/*.jpg
+sample_video.mp4
+*.pt
+runs/
+.DS_Store
